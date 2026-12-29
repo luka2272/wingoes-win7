@@ -121,6 +121,19 @@ func (osv *osVersionInfo) init() {
 		return
 	}
 
+	// Local patch: tolerate pre-Windows 10 systems (Windows 7/8/8.1 and their
+	// server counterparts) instead of panicking. build is left at 0 so that
+	// every IsWin10BuildOrGreater / IsWin11BuildOrGreater check reports false.
+	if osvx.MajorVersion < 10 {
+		*osv = osVersionInfo{
+			build:    0,
+			str:      versionString(osvx),
+			isDC:     osvx.ProductType == _VER_NT_DOMAIN_CONTROLLER,
+			isServer: osvx.ProductType == _VER_NT_DOMAIN_CONTROLLER || osvx.ProductType == _VER_NT_SERVER,
+		}
+		return
+	}
+
 	// We only support 10.0.x.x
 	if osvx.MajorVersion != 10 || osvx.MinorVersion != 0 {
 		if verCheckManifest(osvx) {
